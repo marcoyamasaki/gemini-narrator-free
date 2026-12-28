@@ -25,6 +25,7 @@ REQUIRED_FILES = [
     "references/voice_samples_registry.json",
     "references/custom_voices.json",
     "scripts/quota.py",
+    "scripts/sync_models.py",
     "scripts/archive.py",
     "scripts/voices.py",
     "scripts/preview_gallery.py",

@@ -70,11 +70,19 @@ python3 scripts/voices.py generate-profile documentario_firme
 
 Before calling any quota-consuming TTS endpoint, **always follow these steps in order**:
 
-### Step 1: Show quota status and reset countdown
+### Step 1: ALWAYS show quota bar chart + weekly new-model check
+**Mandatory rule on EVERY use:** always run and display the full horizontal bar chart of quotas, **including legacy models until their cutoff date (`shutdown_date`: `2027-01-30`)**, plus any newly discovered free-tier TTS models:
+
 ```bash
 python3 scripts/quota.py status
 ```
-Display: used / limit and remaining requests per model, next reset time in BRT, and countdown (`HHh MMm`).
+- `quota.py status` automatically runs `scripts/sync_models.py` **once every 7 days** (tracked in `assets/models_sync_state.json`) to query `client.models.list()` (`v1beta`) and append any newly released TTS models to `references/voices_catalog.json`.
+- Models whose `shutdown_date` has already passed are hidden and skipped automatically.
+- To force a fresh discovery check immediately:
+  ```bash
+  python3 scripts/sync_models.py --force
+  ```
+- Display the full horizontal bar chart output (`[██████████░░░░░░░░░░]`), used / limit and remaining requests per model, next reset time in BRT, and countdown (`HHh MMm`).
 
 ### Step 2: Ask the user (if not already specified)
 1. **Idioma** (e.g., `pt-BR`, `pt-PT`, `en-US`, `es-ES`).

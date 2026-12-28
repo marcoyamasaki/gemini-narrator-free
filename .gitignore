@@ -28,3 +28,4 @@ Thumbs.db
 # Saídas temporárias de narração (opcional)
 output*.wav
 roteiro*.txt
+assets/models_sync_state.json

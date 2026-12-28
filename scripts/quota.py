@@ -134,20 +134,32 @@ def mark_exhausted(model_id: str) -> dict[str, Any]:
     return get_model_usage(state, model_id)
 
 
+def is_model_active(meta: dict[str, Any]) -> bool:
+    """Return True if the model has not passed its shutdown_date (in PT)."""
+    cutoff = meta.get("shutdown_date")
+    if not cutoff:
+        return True
+    try:
+        today_pt = get_pt_now().strftime("%Y-%m-%d")
+        return today_pt <= str(cutoff)
+    except Exception:
+        return True
+
+
 def pick_best_model(preferred: str | None = None, include_legacy: bool = False) -> str | None:
     state = load_state()
     catalog = load_catalog()
     order: list[str] = []
-    if preferred and preferred in catalog["models"]:
+    if preferred and preferred in catalog["models"] and is_model_active(catalog["models"][preferred]):
         order.append(preferred)
     for mid, meta in catalog["models"].items():
-        if mid in order:
+        if mid in order or not is_model_active(meta):
             continue
-        if meta["status"] == "recommended":
+        if meta["status"] in ("recommended", "discovered"):
             order.append(mid)
     if include_legacy:
         for mid, meta in catalog["models"].items():
-            if mid not in order and meta["status"] != "recommended":
+            if mid not in order and is_model_active(meta):
                 order.append(mid)
     for mid in order:
         if get_model_usage(state, mid)["remaining"] > 0:
@@ -171,7 +183,17 @@ def _bar(used: int, limit: int, width: int = 20) -> str:
     return f"[{'█' * filled}{'░' * (width - filled)}] {pct:>3}%"
 
 
-def format_status(include_legacy: bool = True) -> str:
+def format_status(include_legacy: bool = True, run_weekly_sync: bool = True) -> str:
+    newly_added: list[str] = []
+    if run_weekly_sync:
+        try:
+            import sys
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import sync_models
+            newly_added = sync_models.maybe_weekly_sync()
+        except Exception:
+            newly_added = []
+
     state = load_state()
     catalog = load_catalog()
     reset = get_reset_info()
@@ -180,6 +202,7 @@ def format_status(include_legacy: bool = True) -> str:
     total_rec_limit = 0
     total_all_used = 0
     total_all_limit = 0
+    has_active_legacy = False
 
     lines = [
         "=== Cota Diária Gemini TTS (Free Tier) ===",
@@ -192,16 +215,27 @@ def format_status(include_legacy: bool = True) -> str:
     ]
 
     for model_id, meta in catalog["models"].items():
-        is_legacy = meta["status"] != "recommended"
+        if not is_model_active(meta):
+            continue
+        status = meta.get("status", "recommended")
+        is_legacy = status not in ("recommended", "discovered")
         if is_legacy and not include_legacy:
             continue
+        if is_legacy:
+            has_active_legacy = True
         usage = get_model_usage(state, model_id)
         total_all_used += usage["used"]
         total_all_limit += usage["limit"]
         if not is_legacy:
             total_rec_used += usage["used"]
             total_rec_limit += usage["limit"]
-        tag = "recomendado" if not is_legacy else "legado (até 30/01/2027)"
+        if status == "recommended":
+            tag = "recomendado"
+        elif status == "discovered":
+            tag = "NOVO (confirme RPD)"
+        else:
+            cutoff = meta.get("shutdown_date") or "30/01/2027"
+            tag = f"legado (até {cutoff})"
         if usage["exhausted"]:
             tag += " [ESGOTADO]"
         bar = _bar(usage["used"], usage["limit"])
@@ -213,15 +247,17 @@ def format_status(include_legacy: bool = True) -> str:
     lines.append("-" * 98)
     rec_bar = _bar(total_rec_used, total_rec_limit)
     lines.append(
-        f"{'Total modelos atuais (3.8)':<30} {rec_bar:<28} {total_rec_used}/{total_rec_limit:<9} "
+        f"{'Total atuais (3.8/novos)':<30} {rec_bar:<28} {total_rec_used}/{total_rec_limit:<9} "
         f"{total_rec_limit - total_rec_used:<7} (3 RPM/modelo)"
     )
-    if include_legacy:
+    if include_legacy and has_active_legacy:
         all_bar = _bar(total_all_used, total_all_limit)
         lines.append(
-            f"{'Total c/ legados':<30} {all_bar:<28} {total_all_used}/{total_all_limit:<9} "
+            f"{'Total c/ legados ativos':<30} {all_bar:<28} {total_all_used}/{total_all_limit:<9} "
             f"{total_all_limit - total_all_used:<7}"
         )
+    if newly_added:
+        lines.append(f"Novos modelos TTS adicionados automaticamente: {', '.join(newly_added)}")
     lines.append(
         "Dica: os contadores locais acompanham o uso feito por esta skill; "
         "para o valor exato no servidor, consulte https://aistudio.google.com/rate-limit"
