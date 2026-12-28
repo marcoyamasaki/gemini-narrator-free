@@ -1,6 +1,30 @@
-__pycache__/
-*.pyc
-.DS_Store
+# Segredos e credenciais
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+credentials*.json
+secrets*.json
+*token*.json
+settings.local.json
+
+# Estado local e caches (gerados por máquina)
 assets/setup_state.json
 assets/quota_state.json
 assets/previews/
+*.log
+
+# Python / SO
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Saídas temporárias de narração (opcional)
+output*.wav
+roteiro*.txt
