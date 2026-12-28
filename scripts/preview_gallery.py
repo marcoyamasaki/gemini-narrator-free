@@ -88,20 +88,52 @@ def build_html() -> Path:
             f"</div>"
         )
 
+    registry = load_json(SKILL_DIR / "references" / "voice_samples_registry.json", {"samples": []})
+    latest_by_voice: dict[str, dict[str, Any]] = {}
+    for entry in registry.get("samples", []):
+        vid = entry.get("voice_id", "")
+        rel = entry.get("sample_file", "")
+        if vid and rel and (SKILL_DIR / rel).exists():
+            latest_by_voice[vid.lower()] = entry
+
     voice_cards = []
     for v in catalog.get("prebuilt_voices", []):
+        sample = latest_by_voice.get(v["id"].lower())
         wav_path = PREVIEWS_DIR / f"{v['id']}.wav"
-        has_local = wav_path.exists()
-        audio_block = (
-            f"<audio controls preload='none' src='previews/{html.escape(v['id'])}.wav'></audio>"
-            if has_local
-            else f"<div class='no-audio'>Prévia local ainda não gerada. Rode: <code>python3 scripts/preview_gallery.py generate --voices {html.escape(v['id'])}</code></div>"
+        meta_line = html.escape(v["style_en"])
+        extra_badges = ""
+        search_extra = ""
+        if sample:
+            sample_path = SKILL_DIR / sample["sample_file"]
+            try:
+                src = str(sample_path.resolve().relative_to(GALLERY_PATH.parent.resolve()))
+            except ValueError:
+                src = f"previews/{v['id']}.wav"
+            seq_str = f"{int(sample.get('seq_id', 0)):03d}" if str(sample.get("seq_id", "")).isdigit() else ""
+            gender = (sample.get("gender") or "").lower()
+            model_used = sample.get("model") or ""
+            profile_key = sample.get("profile_key") or ""
+            if seq_str:
+                extra_badges += f"<span class='badge official'>#{seq_str}</span> "
+            if gender in ("male", "female"):
+                extra_badges += f"<span class='badge custom'>{gender}</span> "
+            meta_line = f"{html.escape(v['style_en'])} · <code>{html.escape(model_used)}</code>"
+            search_extra = f" {seq_str} {gender} {model_used} {profile_key} {sample.get('unique_name', '')}"
+            audio_block = f"<audio controls preload='none' src='{html.escape(src)}'></audio>"
+        elif wav_path.exists():
+            audio_block = f"<audio controls preload='none' src='previews/{html.escape(v['id'])}.wav'></audio>"
+        else:
+            audio_block = (
+                f"<div class='no-audio'>Prévia local ainda não gerada. Rode: "
+                f"<code>python3 scripts/preview_gallery.py generate --voices {html.escape(v['id'])}</code></div>"
+            )
+        search_attr = html.escape(
+            f"{v['id']} {v['style_en']} {v['style_pt']} {v['best_for']}{search_extra}".lower()
         )
-        search_attr = html.escape(f"{v['id']} {v['style_en']} {v['style_pt']} {v['best_for']}".lower())
         voice_cards.append(
             f"<div class='card voice-card' data-search='{search_attr}' data-style='{html.escape(v['style_en'].lower())}'>"
-            f"<div class='card-top'><strong>{html.escape(v['id'])}</strong><span class='badge style'>{html.escape(v['style_pt'])}</span></div>"
-            f"<p class='sub'>{html.escape(v['style_en'])}</p>"
+            f"<div class='card-top'><strong>{html.escape(v['id'])}</strong><div>{extra_badges}<span class='badge style'>{html.escape(v['style_pt'])}</span></div></div>"
+            f"<p class='sub'>{meta_line}</p>"
             f"<p class='desc'>{html.escape(v['best_for'])}</p>"
             f"{audio_block}"
             f"</div>"
