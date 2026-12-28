@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+assets/setup_state.json
+assets/quota_state.json
+assets/previews/

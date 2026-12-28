@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galeria de Vozes — Gemini TTS</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b33;
+      --border: #243054;
+      --text: #e8eefc;
+      --muted: #9aa7c7;
+      --accent: #6aa9ff;
+      --ok: #38d39f;
+      --warn: #f5b942;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    h2 { margin: 28px 0 12px; font-size: 1.2rem; }
+    p.lead { margin: 0 0 18px; color: var(--muted); }
+    .quota-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .reset-info { color: var(--warn); font-size: 0.92rem; margin: 0 0 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0 16px;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.8rem; }
+    .desc { margin: 0 0 6px; color: #cbd5f0; font-size: 0.88rem; flex: 1; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.style { background: rgba(106,169,255,0.16); color: var(--accent); }
+    .badge.official { background: rgba(56,211,159,0.16); color: var(--ok); }
+    .badge.custom { background: rgba(245,185,66,0.18); color: var(--warn); }
+    .badge.rec { background: rgba(56,211,159,0.16); color: var(--ok); }
+    .badge.legacy { background: rgba(245,185,66,0.18); color: var(--warn); }
+    .bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .fill.ok { background: var(--ok); }
+    .fill.warn { background: var(--warn); }
+    .fill.exhausted { background: #ef6461; }
+    .bar-label { font-size: 0.74rem; color: var(--muted); }
+    audio { width: 100%; height: 34px; }
+    .no-audio {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; }
+    .links { margin-top: 24px; color: var(--muted); font-size: 0.88rem; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Galeria de Vozes — Gemini TTS (Free Tier)</h1>
+    <p class="lead">Ouça e compare as vozes antes de gerar a narração do vídeo. Prévias em cache local não consomem cota.</p>
+
+    <div class="quota-box">
+      <p class="reset-info">Próximo reset da cota diária: <strong>29/12/2026 às 05:00 (BRT)</strong> (faltam 19h 16m)</p>
+      <table>
+        <thead><tr><th>Modelo</th><th>Uso</th><th>Usado / Limite</th><th>Restantes</th><th>RPM</th><th>Status</th></tr></thead>
+        <tbody><tr><td><code>gemini-3.8-flash-tts</code></td><td style='min-width:170px'><div class='bar'><div class='fill exhausted' style='width:100%'></div></div><span class='bar-label'>100% usado · 0 restantes</span></td><td><strong>10 / 10</strong></td><td><strong>0</strong></td><td>3</td><td><span class='badge rec'>Recomendado</span></td></tr><tr><td><code>gemini-3.8-flash-lite-tts</code></td><td style='min-width:170px'><div class='bar'><div class='fill ok' style='width:50%'></div></div><span class='bar-label'>50% usado · 5 restantes</span></td><td><strong>5 / 10</strong></td><td><strong>5</strong></td><td>3</td><td><span class='badge rec'>Recomendado</span></td></tr><tr><td><code>gemini-3.1-flash-tts-preview</code></td><td style='min-width:170px'><div class='bar'><div class='fill exhausted' style='width:100%'></div></div><span class='bar-label'>100% usado · 0 restantes</span></td><td><strong>10 / 10</strong></td><td><strong>0</strong></td><td>3</td><td><span class='badge legacy'>Legado (até 30/01/2027)</span></td></tr><tr><td><code>gemini-2.5-flash-preview-tts</code></td><td style='min-width:170px'><div class='bar'><div class='fill ok' style='width:50%'></div></div><span class='bar-label'>50% usado · 5 restantes</span></td><td><strong>5 / 10</strong></td><td><strong>5</strong></td><td>3</td><td><span class='badge legacy'>Legado (até 30/01/2027)</span></td></tr></tbody>
+      </table>
+    </div>
+
+    
+
+    <section>
+      <h2>Amostras Oficiais do Google AI Studio (.m4a — 0 cota)</h2>
+      <div class="grid"><div class='card'><div class='card-top'><strong>Grizzled Detective</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>Detetive rouco / noir (exemplo oficial Voice Design / estilo)</p><audio controls preload='none' src='official_samples/the-grizzled-detective.m4a'></audio></div><div class='card'><div class='card-top'><strong>Meditation Guide</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>Guia de meditação calmo e pausado</p><audio controls preload='none' src='official_samples/the-meditation-guide.m4a'></audio></div><div class='card'><div class='card-top'><strong>Hype Announcer</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>Locutor enérgico para chamadas e promos</p><audio controls preload='none' src='official_samples/the-hype-announcer.m4a'></audio></div><div class='card'><div class='card-top'><strong>Regal Monarch</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>Voz solene e majestosa</p><audio controls preload='none' src='official_samples/the-regal-monarch.m4a'></audio></div><div class='card'><div class='card-top'><strong>Late-Night DJ</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>DJ noturno suave e descontraído</p><audio controls preload='none' src='official_samples/the-late-night-dj.m4a'></audio></div><div class='card'><div class='card-top'><strong>Cheeky Sidekick</strong><span class='badge official'>Local · 0 cota</span></div><p class='desc'>Companheiro irreverente e leve</p><audio controls preload='none' src='official_samples/the-cheeky-sidekick.m4a'></audio></div></div>
+    </section>
+
+    <section>
+      <h2>30 Vozes de Estúdio Pré-construídas</h2>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Filtrar por nome, estilo ou finalidade (ex.: documentário, shorts, suave, Kore)..." />
+      </div>
+      <div class="grid" id="voice-grid"><div class='card voice-card' data-search='zephyr bright brilhante aberturas leves, vlogs, tutoriais animados' data-style='bright'><div class='card-top'><strong>Zephyr</strong><span class='badge style'>Brilhante</span></div><p class='sub'>Bright</p><p class='desc'>Aberturas leves, vlogs, tutoriais animados</p><audio controls preload='none' src='previews/Zephyr.wav'></audio></div><div class='card voice-card' data-search='puck upbeat animada shorts/reels dinâmicos, curiosidades, reviews' data-style='upbeat'><div class='card-top'><strong>Puck</strong><span class='badge style'>Animada</span></div><p class='sub'>Upbeat</p><p class='desc'>Shorts/Reels dinâmicos, curiosidades, reviews</p><audio controls preload='none' src='previews/Puck.wav'></audio></div><div class='card voice-card' data-search='charon informative informativa documentários, vídeos educativos, tutoriais técnicos' data-style='informative'><div class='card-top'><strong>Charon</strong><span class='badge style'>Informativa</span></div><p class='sub'>Informative</p><p class='desc'>Documentários, vídeos educativos, tutoriais técnicos</p><audio controls preload='none' src='previews/Charon.wav'></audio></div><div class='card voice-card' data-search='kore firm firme apresentações corporativas, notícias, explicações diretas' data-style='firm'><div class='card-top'><strong>Kore</strong><span class='badge style'>Firme</span></div><p class='sub'>Firm</p><p class='desc'>Apresentações corporativas, notícias, explicações diretas</p><audio controls preload='none' src='previews/Kore.wav'></audio></div><div class='card voice-card' data-search='fenrir excitable empolgante games, lançamentos, vídeos de alta energia' data-style='excitable'><div class='card-top'><strong>Fenrir</strong><span class='badge style'>Empolgante</span></div><p class='sub'>Excitable</p><p class='desc'>Games, lançamentos, vídeos de alta energia</p><audio controls preload='none' src='previews/Fenrir.wav'></audio></div><div class='card voice-card' data-search='leda youthful jovem conteúdo jovem, lifestyle, redes sociais' data-style='youthful'><div class='card-top'><strong>Leda</strong><span class='badge style'>Jovem</span></div><p class='sub'>Youthful</p><p class='desc'>Conteúdo jovem, lifestyle, redes sociais</p><audio controls preload='none' src='previews/Leda.wav'></audio></div><div class='card voice-card' data-search='orus firm firme vídeos institucionais, análises, narração assertiva' data-style='firm'><div class='card-top'><strong>Orus</strong><span class='badge style'>Firme</span></div><p class='sub'>Firm</p><p class='desc'>Vídeos institucionais, análises, narração assertiva</p><audio controls preload='none' src='previews/Orus.wav'></audio></div><div class='card voice-card' data-search='aoede breezy descontraída / leve vlogs, introduções conversacionais' data-style='breezy'><div class='card-top'><strong>Aoede</strong><span class='badge style'>Descontraída / leve</span></div><p class='sub'>Breezy</p><p class='desc'>Vlogs, introduções conversacionais</p><audio controls preload='none' src='previews/Aoede.wav'></audio></div><div class='card voice-card' data-search='callirrhoe easy-going tranquila explicações informais, podcasts, bate-papos' data-style='easy-going'><div class='card-top'><strong>Callirrhoe</strong><span class='badge style'>Tranquila</span></div><p class='sub'>Easy-going</p><p class='desc'>Explicações informais, podcasts, bate-papos</p><audio controls preload='none' src='previews/Callirrhoe.wav'></audio></div><div class='card voice-card' data-search='autonoe bright brilhante aberturas enérgicas, dicas rápidas' data-style='bright'><div class='card-top'><strong>Autonoe</strong><span class='badge style'>Brilhante</span></div><p class='sub'>Bright</p><p class='desc'>Aberturas enérgicas, dicas rápidas</p><audio controls preload='none' src='previews/Autonoe.wav'></audio></div><div class='card voice-card' data-search='enceladus breathy suave / soprosa reflexões, asmr leve, storytelling intimista' data-style='breathy'><div class='card-top'><strong>Enceladus</strong><span class='badge style'>Suave / soprosa</span></div><p class='sub'>Breathy</p><p class='desc'>Reflexões, ASMR leve, storytelling intimista</p><audio controls preload='none' src='previews/Enceladus.wav'></audio></div><div class='card voice-card' data-search='iapetus clear clara cursos online, narração técnica, legendagem em áudio' data-style='clear'><div class='card-top'><strong>Iapetus</strong><span class='badge style'>Clara</span></div><p class='sub'>Clear</p><p class='desc'>Cursos online, narração técnica, legendagem em áudio</p><audio controls preload='none' src='previews/Iapetus.wav'></audio></div><div class='card voice-card' data-search='umbriel easy-going tranquila vídeos explicativos sem pressa, curiosidades' data-style='easy-going'><div class='card-top'><strong>Umbriel</strong><span class='badge style'>Tranquila</span></div><p class='sub'>Easy-going</p><p class='desc'>Vídeos explicativos sem pressa, curiosidades</p><audio controls preload='none' src='previews/Umbriel.wav'></audio></div><div class='card voice-card' data-search='algieba smooth fluida / suave narrações longas, ensaios em vídeo' data-style='smooth'><div class='card-top'><strong>Algieba</strong><span class='badge style'>Fluida / suave</span></div><p class='sub'>Smooth</p><p class='desc'>Narrações longas, ensaios em vídeo</p><audio controls preload='none' src='previews/Algieba.wav'></audio></div><div class='card voice-card' data-search='despina smooth fluida / suave storytelling contínuo, vídeos institucionais leves' data-style='smooth'><div class='card-top'><strong>Despina</strong><span class='badge style'>Fluida / suave</span></div><p class='sub'>Smooth</p><p class='desc'>Storytelling contínuo, vídeos institucionais leves</p><audio controls preload='none' src='previews/Despina.wav'></audio></div><div class='card voice-card' data-search='erinome clear clara tutoriais passo a passo, vídeos didáticos' data-style='clear'><div class='card-top'><strong>Erinome</strong><span class='badge style'>Clara</span></div><p class='sub'>Clear</p><p class='desc'>Tutoriais passo a passo, vídeos didáticos</p><audio controls preload='none' src='previews/Erinome.wav'></audio></div><div class='card voice-card' data-search='algenib gravelly rouca / texturizada personagens marcantes, trailers, histórias de mistério' data-style='gravelly'><div class='card-top'><strong>Algenib</strong><span class='badge style'>Rouca / texturizada</span></div><p class='sub'>Gravelly</p><p class='desc'>Personagens marcantes, trailers, histórias de mistério</p><audio controls preload='none' src='previews/Algenib.wav'></audio></div><div class='card voice-card' data-search='rasalgethi informative informativa vídeos de ciência, história, jornalismo explicativo' data-style='informative'><div class='card-top'><strong>Rasalgethi</strong><span class='badge style'>Informativa</span></div><p class='sub'>Informative</p><p class='desc'>Vídeos de ciência, história, jornalismo explicativo</p><audio controls preload='none' src='previews/Rasalgethi.wav'></audio></div><div class='card voice-card' data-search='laomedeia upbeat animada promos, anúncios, vídeos de engajamento' data-style='upbeat'><div class='card-top'><strong>Laomedeia</strong><span class='badge style'>Animada</span></div><p class='sub'>Upbeat</p><p class='desc'>Promos, anúncios, vídeos de engajamento</p><audio controls preload='none' src='previews/Laomedeia.wav'></audio></div><div class='card voice-card' data-search='achernar soft suave introduções calmas, meditação, conteúdo reflexivo' data-style='soft'><div class='card-top'><strong>Achernar</strong><span class='badge style'>Suave</span></div><p class='sub'>Soft</p><p class='desc'>Introduções calmas, meditação, conteúdo reflexivo</p><audio controls preload='none' src='previews/Achernar.wav'></audio></div><div class='card voice-card' data-search='alnilam firm firme opiniões, posicionamentos, narração confiante' data-style='firm'><div class='card-top'><strong>Alnilam</strong><span class='badge style'>Firme</span></div><p class='sub'>Firm</p><p class='desc'>Opiniões, posicionamentos, narração confiante</p><audio controls preload='none' src='previews/Alnilam.wav'></audio></div><div class='card voice-card' data-search='schedar even equilibrada / neutra leituras longas, audiolivros, vídeos institucionais' data-style='even'><div class='card-top'><strong>Schedar</strong><span class='badge style'>Equilibrada / neutra</span></div><p class='sub'>Even</p><p class='desc'>Leituras longas, audiolivros, vídeos institucionais</p><audio controls preload='none' src='previews/Schedar.wav'></audio></div><div class='card voice-card' data-search='gacrux mature madura narrador experiente, documentários sérios' data-style='mature'><div class='card-top'><strong>Gacrux</strong><span class='badge style'>Madura</span></div><p class='sub'>Mature</p><p class='desc'>Narrador experiente, documentários sérios</p><audio controls preload='none' src='previews/Gacrux.wav'></audio></div><div class='card voice-card' data-search='pulcherrima forward direta / projetada chamadas para ação, vídeos comerciais, notícias' data-style='forward'><div class='card-top'><strong>Pulcherrima</strong><span class='badge style'>Direta / projetada</span></div><p class='sub'>Forward</p><p class='desc'>Chamadas para ação, vídeos comerciais, notícias</p><audio controls preload='none' src='previews/Pulcherrima.wav'></audio></div><div class='card voice-card' data-search='achird friendly amigável boas-vindas, onboarding, canais educativos acessíveis' data-style='friendly'><div class='card-top'><strong>Achird</strong><span class='badge style'>Amigável</span></div><p class='sub'>Friendly</p><p class='desc'>Boas-vindas, onboarding, canais educativos acessíveis</p><audio controls preload='none' src='previews/Achird.wav'></audio></div><div class='card voice-card' data-search='zubenelgenubi casual casual conteúdo descontraído, vlogs, humor leve' data-style='casual'><div class='card-top'><strong>Zubenelgenubi</strong><span class='badge style'>Casual</span></div><p class='sub'>Casual</p><p class='desc'>Conteúdo descontraído, vlogs, humor leve</p><audio controls preload='none' src='previews/Zubenelgenubi.wav'></audio></div><div class='card voice-card' data-search='vindemiatrix gentle gentil histórias sensíveis, bem-estar, narração acolhedora' data-style='gentle'><div class='card-top'><strong>Vindemiatrix</strong><span class='badge style'>Gentil</span></div><p class='sub'>Gentle</p><p class='desc'>Histórias sensíveis, bem-estar, narração acolhedora</p><audio controls preload='none' src='previews/Vindemiatrix.wav'></audio></div><div class='card voice-card' data-search='sadachbia lively vivaz entretenimento, listas, cortes dinâmicos' data-style='lively'><div class='card-top'><strong>Sadachbia</strong><span class='badge style'>Vivaz</span></div><p class='sub'>Lively</p><p class='desc'>Entretenimento, listas, cortes dinâmicos</p><audio controls preload='none' src='previews/Sadachbia.wav'></audio></div><div class='card voice-card' data-search='sadaltager knowledgeable especialista aulas, análises profundas, canais de tecnologia' data-style='knowledgeable'><div class='card-top'><strong>Sadaltager</strong><span class='badge style'>Especialista</span></div><p class='sub'>Knowledgeable</p><p class='desc'>Aulas, análises profundas, canais de tecnologia</p><audio controls preload='none' src='previews/Sadaltager.wav'></audio></div><div class='card voice-card' data-search='sulafat warm calorosa / acolhedora storytelling emocional, documentários humanos' data-style='warm'><div class='card-top'><strong>Sulafat</strong><span class='badge style'>Calorosa / acolhedora</span></div><p class='sub'>Warm</p><p class='desc'>Storytelling emocional, documentários humanos</p><audio controls preload='none' src='previews/Sulafat.wav'></audio></div></div>
+    </section>
+
+    <p class="links">
+      Explorar as 2.000+ vozes gratuitas no navegador:
+      <a href="https://aistudio.google.com/generate-speech?model=gemini-3.8-flash-tts" target="_blank" rel="noopener">Speech Playground</a> ·
+      <a href="https://aistudio.google.com/apps/bundled/voice-library" target="_blank" rel="noopener">Gemini Voice Library</a> ·
+      <a href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener">Painel de Limites</a>
+    </p>
+  </div>
+
+  <script>
+    const input = document.getElementById('search');
+    const cards = Array.from(document.querySelectorAll('.voice-card'));
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      for (const c of cards) {
+        c.style.display = !q || c.dataset.search.includes(q) ? '' : 'none';
+      }
+    });
+  </script>
+</body>
+</html>

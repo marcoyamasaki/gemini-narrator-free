@@ -1,0 +1,28 @@
+{
+  "profiles": {
+    "professora_infantil": {
+      "unique_prefix": "professora_infantil_calma",
+      "label": "Professora Infantil (Feminina, Calma)",
+      "use_case": "Vídeos explicativos educacionais infantis",
+      "language_code": "pt-BR",
+      "gender": "female",
+      "prebuilt_base": "Vindemiatrix",
+      "prebuilt_alternatives": ["Sulafat", "Achernar"],
+      "style": "calma, acolhedora, paciente e didática, falando como uma professora explicando com carinho para crianças, ritmo pausado e dicção muito clara",
+      "design_prompt": "Uma professora brasileira de cerca de 32 anos com voz feminina calma, calorosa, acolhedora e levemente sorridente. Dicção muito clara, ritmo pausado e paciente, transmitindo segurança e curiosidade gentil para vídeos educacionais infantis.",
+      "sample_text": "Olá, pequeno explorador! <short pause> Hoje vamos descobrir juntos por que o céu é azul e como a luz do sol faz essa mágica acontecer. Vamos lá?"
+    },
+    "documentario_firme": {
+      "unique_prefix": "documentario_masculino_firme",
+      "label": "Documentário (Masculina, Firme)",
+      "use_case": "Vídeos documentários, história, ciência e natureza",
+      "language_code": "pt-BR",
+      "gender": "male",
+      "prebuilt_base": "Orus",
+      "prebuilt_alternatives": ["Charon", "Gacrux"],
+      "style": "firme, grave, serena e envolvente, como um narrador experiente de documentários, ritmo equilibrado e pausas dramáticas naturais",
+      "design_prompt": "Um narrador brasileiro de cerca de 45 anos com voz masculina firme, grave, ressonante e confiante. Dicção impecável, tom sério mas cativante, ritmo cadenciado ideal para documentários de história, ciência e natureza.",
+      "sample_text": "Há milhares de anos, <short pause> muito antes das primeiras cidades, a humanidade olhava para o céu em busca de respostas. Esta é a história de como tudo começou."
+    }
+  }
+}

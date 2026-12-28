@@ -1,0 +1,298 @@
+{
+  "models": {
+    "gemini-3.8-flash-tts": {
+      "label": "Gemini 3.8 Flash TTS",
+      "rpm": 3,
+      "tpm": 10000,
+      "rpd": 10,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 16384,
+      "languages": "130+",
+      "status": "recommended",
+      "best_for": "Máxima qualidade, atuação expressiva, audiolivros, documentários e narração principal"
+    },
+    "gemini-3.8-flash-lite-tts": {
+      "label": "Gemini 3.8 Flash-Lite TTS",
+      "rpm": 3,
+      "tpm": 10000,
+      "rpd": 10,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 16384,
+      "languages": "101+",
+      "status": "recommended",
+      "best_for": "Alta velocidade, Shorts/Reels, rascunhos e quando a cota do Flash TTS acabar"
+    },
+    "gemini-3.1-flash-tts-preview": {
+      "label": "Gemini 3.1 Flash TTS (Preview - legado)",
+      "rpm": 3,
+      "tpm": 10000,
+      "rpd": 10,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 16384,
+      "languages": "70+",
+      "status": "deprecated_2027_01_30",
+      "best_for": "Fallback temporário até 30/01/2027"
+    },
+    "gemini-2.5-flash-preview-tts": {
+      "label": "Gemini 2.5 Flash TTS (Preview - legado)",
+      "rpm": 3,
+      "tpm": 10000,
+      "rpd": 10,
+      "max_input_tokens": 8192,
+      "max_output_tokens": 16384,
+      "languages": "24+",
+      "status": "deprecated_2027_01_30",
+      "best_for": "Fallback temporário até 30/01/2027"
+    }
+  },
+  "official_samples": [
+    {
+      "name": "Grizzled Detective",
+      "description": "Detetive rouco / noir (exemplo oficial Voice Design / estilo)",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-grizzled-detective.m4a",
+      "local_file": "assets/official_samples/the-grizzled-detective.m4a"
+    },
+    {
+      "name": "Meditation Guide",
+      "description": "Guia de meditação calmo e pausado",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-meditation-guide.m4a",
+      "local_file": "assets/official_samples/the-meditation-guide.m4a"
+    },
+    {
+      "name": "Hype Announcer",
+      "description": "Locutor enérgico para chamadas e promos",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-hype-announcer.m4a",
+      "local_file": "assets/official_samples/the-hype-announcer.m4a"
+    },
+    {
+      "name": "Regal Monarch",
+      "description": "Voz solene e majestosa",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-regal-monarch.m4a",
+      "local_file": "assets/official_samples/the-regal-monarch.m4a"
+    },
+    {
+      "name": "Late-Night DJ",
+      "description": "DJ noturno suave e descontraído",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-late-night-dj.m4a",
+      "local_file": "assets/official_samples/the-late-night-dj.m4a"
+    },
+    {
+      "name": "Cheeky Sidekick",
+      "description": "Companheiro irreverente e leve",
+      "url": "https://www.gstatic.com/aistudio/voices/samples/the-cheeky-sidekick.m4a",
+      "local_file": "assets/official_samples/the-cheeky-sidekick.m4a"
+    }
+  ],
+  "prebuilt_voices": [
+    {
+      "id": "Zephyr",
+      "style_en": "Bright",
+      "style_pt": "Brilhante",
+      "best_for": "Aberturas leves, vlogs, tutoriais animados",
+      "sample_style": "bright, warm and welcoming"
+    },
+    {
+      "id": "Puck",
+      "style_en": "Upbeat",
+      "style_pt": "Animada",
+      "best_for": "Shorts/Reels dinâmicos, curiosidades, reviews",
+      "sample_style": "upbeat and energetic"
+    },
+    {
+      "id": "Charon",
+      "style_en": "Informative",
+      "style_pt": "Informativa",
+      "best_for": "Documentários, vídeos educativos, tutoriais técnicos",
+      "sample_style": "clear, calm and informative"
+    },
+    {
+      "id": "Kore",
+      "style_en": "Firm",
+      "style_pt": "Firme",
+      "best_for": "Apresentações corporativas, notícias, explicações diretas",
+      "sample_style": "firm, clear and confident"
+    },
+    {
+      "id": "Fenrir",
+      "style_en": "Excitable",
+      "style_pt": "Empolgante",
+      "best_for": "Games, lançamentos, vídeos de alta energia",
+      "sample_style": "excitable and enthusiastic"
+    },
+    {
+      "id": "Leda",
+      "style_en": "Youthful",
+      "style_pt": "Jovem",
+      "best_for": "Conteúdo jovem, lifestyle, redes sociais",
+      "sample_style": "youthful and friendly"
+    },
+    {
+      "id": "Orus",
+      "style_en": "Firm",
+      "style_pt": "Firme",
+      "best_for": "Vídeos institucionais, análises, narração assertiva",
+      "sample_style": "firm and steady"
+    },
+    {
+      "id": "Aoede",
+      "style_en": "Breezy",
+      "style_pt": "Descontraída / leve",
+      "best_for": "Vlogs, introduções conversacionais",
+      "sample_style": "breezy and conversational"
+    },
+    {
+      "id": "Callirrhoe",
+      "style_en": "Easy-going",
+      "style_pt": "Tranquila",
+      "best_for": "Explicações informais, podcasts, bate-papos",
+      "sample_style": "easy-going and relaxed"
+    },
+    {
+      "id": "Autonoe",
+      "style_en": "Bright",
+      "style_pt": "Brilhante",
+      "best_for": "Aberturas enérgicas, dicas rápidas",
+      "sample_style": "bright and curious"
+    },
+    {
+      "id": "Enceladus",
+      "style_en": "Breathy",
+      "style_pt": "Suave / soprosa",
+      "best_for": "Reflexões, ASMR leve, storytelling intimista",
+      "sample_style": "soft, breathy and intimate"
+    },
+    {
+      "id": "Iapetus",
+      "style_en": "Clear",
+      "style_pt": "Clara",
+      "best_for": "Cursos online, narração técnica, legendagem em áudio",
+      "sample_style": "crisp, clear and articulate"
+    },
+    {
+      "id": "Umbriel",
+      "style_en": "Easy-going",
+      "style_pt": "Tranquila",
+      "best_for": "Vídeos explicativos sem pressa, curiosidades",
+      "sample_style": "relaxed and easy-going"
+    },
+    {
+      "id": "Algieba",
+      "style_en": "Smooth",
+      "style_pt": "Fluida / suave",
+      "best_for": "Narrações longas, ensaios em vídeo",
+      "sample_style": "smooth and composed"
+    },
+    {
+      "id": "Despina",
+      "style_en": "Smooth",
+      "style_pt": "Fluida / suave",
+      "best_for": "Storytelling contínuo, vídeos institucionais leves",
+      "sample_style": "smooth and natural"
+    },
+    {
+      "id": "Erinome",
+      "style_en": "Clear",
+      "style_pt": "Clara",
+      "best_for": "Tutoriais passo a passo, vídeos didáticos",
+      "sample_style": "clear and instructive"
+    },
+    {
+      "id": "Algenib",
+      "style_en": "Gravelly",
+      "style_pt": "Rouca / texturizada",
+      "best_for": "Personagens marcantes, trailers, histórias de mistério",
+      "sample_style": "gravelly and dramatic"
+    },
+    {
+      "id": "Rasalgethi",
+      "style_en": "Informative",
+      "style_pt": "Informativa",
+      "best_for": "Vídeos de ciência, história, jornalismo explicativo",
+      "sample_style": "informative and engaging"
+    },
+    {
+      "id": "Laomedeia",
+      "style_en": "Upbeat",
+      "style_pt": "Animada",
+      "best_for": "Promos, anúncios, vídeos de engajamento",
+      "sample_style": "upbeat and cheerful"
+    },
+    {
+      "id": "Achernar",
+      "style_en": "Soft",
+      "style_pt": "Suave",
+      "best_for": "Introduções calmas, meditação, conteúdo reflexivo",
+      "sample_style": "soft and gentle"
+    },
+    {
+      "id": "Alnilam",
+      "style_en": "Firm",
+      "style_pt": "Firme",
+      "best_for": "Opiniões, posicionamentos, narração confiante",
+      "sample_style": "firm and direct"
+    },
+    {
+      "id": "Schedar",
+      "style_en": "Even",
+      "style_pt": "Equilibrada / neutra",
+      "best_for": "Leituras longas, audiolivros, vídeos institucionais",
+      "sample_style": "even, balanced and neutral"
+    },
+    {
+      "id": "Gacrux",
+      "style_en": "Mature",
+      "style_pt": "Madura",
+      "best_for": "Narrador experiente, documentários sérios",
+      "sample_style": "mature and thoughtful"
+    },
+    {
+      "id": "Pulcherrima",
+      "style_en": "Forward",
+      "style_pt": "Direta / projetada",
+      "best_for": "Chamadas para ação, vídeos comerciais, notícias",
+      "sample_style": "forward and confident"
+    },
+    {
+      "id": "Achird",
+      "style_en": "Friendly",
+      "style_pt": "Amigável",
+      "best_for": "Boas-vindas, onboarding, canais educativos acessíveis",
+      "sample_style": "friendly and approachable"
+    },
+    {
+      "id": "Zubenelgenubi",
+      "style_en": "Casual",
+      "style_pt": "Casual",
+      "best_for": "Conteúdo descontraído, vlogs, humor leve",
+      "sample_style": "casual and natural"
+    },
+    {
+      "id": "Vindemiatrix",
+      "style_en": "Gentle",
+      "style_pt": "Gentil",
+      "best_for": "Histórias sensíveis, bem-estar, narração acolhedora",
+      "sample_style": "gentle and soothing"
+    },
+    {
+      "id": "Sadachbia",
+      "style_en": "Lively",
+      "style_pt": "Vivaz",
+      "best_for": "Entretenimento, listas, cortes dinâmicos",
+      "sample_style": "lively and expressive"
+    },
+    {
+      "id": "Sadaltager",
+      "style_en": "Knowledgeable",
+      "style_pt": "Especialista",
+      "best_for": "Aulas, análises profundas, canais de tecnologia",
+      "sample_style": "knowledgeable and measured"
+    },
+    {
+      "id": "Sulafat",
+      "style_en": "Warm",
+      "style_pt": "Calorosa / acolhedora",
+      "best_for": "Storytelling emocional, documentários humanos",
+      "sample_style": "warm and heartfelt"
+    }
+  ]
+}
