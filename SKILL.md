@@ -46,10 +46,9 @@ python3 scripts/setup_check.py --host <active-host> --mark-done
 | :--- | :--- | :--- | :--- | :--- |
 | `gemini-3.8-flash-tts` | 3 | 10K | 10 | Recommended (130+ languages) |
 | `gemini-3.8-flash-lite-tts` | 3 | 10K | 10 | Recommended (101+ languages) |
-| `gemini-3.1-flash-tts-preview` | 3 | 10K | 10 | Legacy (shuts down 2027-01-30) |
-| `gemini-2.5-flash-preview-tts` | 3 | 10K | 10 | Legacy (shuts down 2027-01-30) |
 
-- Combined daily budget on current models: **20 requests/day** (up to **40/day** temporarily if `--include-legacy` is used before 2027-01-30).
+- **Legacy models are permanently disabled and excluded from charts/rotation** (`gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-preview-tts`). **Do NOT use or display them.**
+- Combined daily budget: **20 requests/day** across current approved models.
 - Quotas reset daily at **00:00 America/Los_Angeles (PT)** — **05:00 BRT** in standard time (Nov–Mar) or **04:00 BRT** in US daylight time (Mar–Nov).
 - Each request fits up to **~5,500 chars safely** (hard limit: 8,192 input tokens / 16,384 output tokens ≈ 10.9 min of audio).
 
@@ -71,13 +70,13 @@ python3 scripts/voices.py generate-profile documentario_firme
 Before calling any quota-consuming TTS endpoint, **always follow these steps in order**:
 
 ### Step 1: ALWAYS show quota bar chart + weekly new-model check
-**Mandatory rule on EVERY use:** always run and display the full horizontal bar chart of quotas, **including legacy models until their cutoff date (`shutdown_date`: `2027-01-30`)**, plus any newly discovered free-tier TTS models:
+**Mandatory rule on EVERY use:** always run and display the full horizontal bar chart of active approved models (legacy models are excluded):
 
 ```bash
 python3 scripts/quota.py status
 ```
-- `quota.py status` automatically runs `scripts/sync_models.py` **once every 7 days** (tracked in `assets/models_sync_state.json`) to query `client.models.list()` (`v1beta`) and append any newly released TTS models to `references/voices_catalog.json`.
-- Models whose `shutdown_date` has already passed are hidden and skipped automatically.
+- `quota.py status` automatically runs `scripts/sync_models.py` **once every 7 days** (tracked in `assets/models_sync_state.json`) to query `client.models.list()` (`v1beta`).
+- **If any new TTS model is discovered** (`status: "pending_test"`): **DO NOT start using it automatically.** Ask the user if they want to run a **short test narration** first (and confirm its real free-tier RPD in AI Studio) before approving it (`"approved": true`).
 - To force a fresh discovery check immediately:
   ```bash
   python3 scripts/sync_models.py --force

@@ -96,9 +96,10 @@ def sync_models(force: bool = False, quiet: bool = False) -> dict[str, Any]:
                 "max_input_tokens": 8192,
                 "max_output_tokens": 16384,
                 "languages": "auto",
-                "status": "discovered",
+                "status": "pending_test",
+                "approved": False,
                 "shutdown_date": None,
-                "best_for": "Descoberto automaticamente — confirme o RPD gratuito real em https://aistudio.google.com/rate-limit",
+                "best_for": "Novo modelo — pergunte ao usuário se quer fazer um teste de narração antes de usar (e confirme RPD em https://aistudio.google.com/rate-limit)",
             }
             added.append(model_id)
     except Exception as exc:
