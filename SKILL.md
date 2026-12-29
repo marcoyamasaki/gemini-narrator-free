@@ -130,3 +130,35 @@ python3 scripts/narrate.py \
 - Auto-rotates to `gemini-3.8-flash-lite-tts` on exhaustion or `429`.
 - Saves a **uniquely-named sample** inside `assets/samples/` with all descriptive parameters recorded in `references/voice_samples_registry.json`, and prints the clickable folder link.
 - Prints updated quota status and next reset countdown.
+
+### Step 7: Optional — Batch 2+ narrations into 1 request (`< 9 min`) and auto-split
+When the user has 2 or more video scripts to narrate and wants to save daily Free Tier requests:
+
+1. **Always inform the time limits:**
+   - **Hard API limit per request:** **~10.9 min** (`16,384` output audio tokens ÷ `25` tokens/s).
+   - **Safe concatenation ceiling:** **`< 9.0 min`** (and `<= 7,800` chars) per request.
+2. **Always warn about quality:**
+   - Very long or concatenated narrations **may lose quality, drift in pace/tone, or suffer instabilities**. It is up to the user to decide whether to concatenate and to review each separated audio file.
+3. **First-time batch rule (`assets/batch_state.json`):**
+   - On the **first time** the user uses batch concatenation, explicitly state that a **test will be run with only the first request (Batch 1)** and ask the user to listen to the separated files before doing further concatenations.
+   - `batch_narrate.py run` enforces this automatically (stops after Batch 1 until `batch_narrate.py confirm-ok` or `--confirm-batch-ok` is passed).
+4. **Plan & execute:**
+   ```bash
+   # Preview grouping, duration estimates, warnings, and quota (0 quota)
+   python3 scripts/batch_narrate.py plan --files video1.txt video2.txt video3.txt
+
+   # Generate batch(es) separated by "<long pause> <long pause>" and auto-split into 1 WAV per video
+   python3 scripts/batch_narrate.py run \
+     --files video1.txt video2.txt video3.txt \
+     --voice Vindemiatrix \
+     --lang pt-BR \
+     --style "calma, acolhedora e didática" \
+     --out-dir ./saida_lote
+
+   # After verifying Batch 1 on first use, unlock full multi-batch runs:
+   python3 scripts/batch_narrate.py confirm-ok
+
+   # Re-split an existing combined WAV offline if needed (0 quota):
+   python3 scripts/batch_narrate.py split --wav ./saida_lote/_raw_lote_01.wav --files video1.txt video2.txt --out-dir ./saida_lote
+   ```
+   - Uses pure Python stdlib (`wave`, `struct`, `math`) to detect silence valleys near proportional character-length boundaries, keeping `_raw_lote_XX.wav` and writing `batch_manifest.json`.

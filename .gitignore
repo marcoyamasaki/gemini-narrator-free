@@ -29,3 +29,6 @@ Thumbs.db
 output*.wav
 roteiro*.txt
 assets/models_sync_state.json
+
+assets/batch_state.json
+batch_out/

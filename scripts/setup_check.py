@@ -30,6 +30,7 @@ REQUIRED_FILES = [
     "scripts/voices.py",
     "scripts/preview_gallery.py",
     "scripts/narrate.py",
+    "scripts/batch_narrate.py",
     "scripts/setup_check.py",
 ]
 
