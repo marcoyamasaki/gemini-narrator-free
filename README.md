@@ -12,7 +12,7 @@ Este guia explica como instalar, testar e usar pela primeira vez o pacote portá
 | Item | Quantidade | Finalidade |
 | :--- | :--- | :--- |
 | `gemini-narrator/SKILL.md` | 1 | Instruções e fluxo interativo compatível com Claude Code e Antigravity |
-| `gemini-narrator/scripts/*.py` | 6 | `setup_check.py`, `quota.py`, `voices.py`, `archive.py`, `preview_gallery.py`, `narrate.py` |
+| `gemini-narrator/scripts/*.py` | 8 | `setup_check.py`, `quota.py`, `sync_models.py`, `voices.py`, `archive.py`, `preview_gallery.py`, `narrate.py`, `batch_narrate.py` |
 | `gemini-narrator/references/*.json` | 4 | Catálogo das 30 vozes, 2 perfis prontos do canal, registro de replicação e vozes customizadas |
 | `gemini-narrator/assets/samples/*.wav` | 30 | Amostras únicas (`001_` a `030_`, com `male`/`female`) salvas em ordem cronológica |
 | `gemini-narrator/assets/previews/*.wav` | 30 | Cópias para reprodução rápida na galeria HTML |
@@ -135,6 +135,43 @@ flowchart LR
 | Estimar requisições do roteiro | `python3 scripts/narrate.py --file roteiro.txt --voice Erinome --lang pt-BR --out out.wav --dry-run` | Não |
 | Gerar narração | `python3 scripts/narrate.py --file roteiro.txt --voice Erinome --lang pt-BR --style "calma e didática" --out out.wav` | Sim (1 req/bloco até 5.500 chars) |
 | Criar voz personalizada (*Voice Design*) | `python3 scripts/voices.py create --name "Minha Voz" --lang pt-BR --gender female --description "..."` | Sim (cria `voice_...` + salva amostra) |
+| Planejar lote de vídeos (`< 9 min`/req) | `python3 scripts/batch_narrate.py plan --files video1.txt video2.txt video3.txt` | Não |
+| Gerar lote e separar em 1 WAV/vídeo | `python3 scripts/batch_narrate.py run --files video1.txt video2.txt --voice Vindemiatrix --lang pt-BR --out-dir ./saida_lote` | Sim (1 req/lote) |
+| Checar novos modelos TTS (semanal) | `python3 scripts/sync_models.py --force` | Não |
+
+---
+
+## Agrupar 2 ou mais narrações em 1 requisição (`batch_narrate.py`)
+
+Para economizar requisições diárias no plano gratuito, a skill permite **concatenar 2 ou mais roteiros na mesma chamada da API** e depois **separar automaticamente o áudio retornado** em 1 arquivo `.wav` para cada vídeo.
+
+- **Limite rígido da API por requisição:** **~10,9 minutos** (`16.384` tokens de saída de áudio ÷ `25` tokens/s).
+- **Teto seguro para agrupamento:** **`< 9,0 minutos`** (e até `7.800` caracteres) por requisição.
+- **Aviso de qualidade:** narrações muito longas ou com vários vídeos juntos podem apresentar perda de qualidade, variação de ritmo/tom ou instabilidades — cabe a você decidir usar a concatenação e conferir os áudios separados.
+- **Teste obrigatório na 1ª vez:** na primeira execução em lote (`assets/batch_state.json`), o script avisa que fará um **teste apenas com o Lote 1** e pausa até você ouvir os áudios separados e liberar novas concatenações com `confirm-ok`.
+- **Separação automática por silêncio (Python puro):** insere `\n\n<long pause> <long pause>\n\n` entre os roteiros, detecta os vales de silêncio por energia RMS próximos aos pontos proporcionais de cada texto, salva o original `_raw_lote_XX.wav`, gera 1 `.wav` por vídeo e grava `batch_manifest.json` com os tempos exatos de corte.
+
+```bash
+# 1. Calcular agrupamento, duração estimada, economia de cota e avisos (0 cota)
+python3 scripts/batch_narrate.py plan --files video1.txt video2.txt video3.txt
+
+# 2. Gerar e separar automaticamente (na 1ª vez executa apenas o Lote 1 como teste)
+python3 scripts/batch_narrate.py run \
+  --files video1.txt video2.txt video3.txt \
+  --voice Vindemiatrix \
+  --lang pt-BR \
+  --style "calma, acolhedora e didática" \
+  --out-dir ./saida_lote
+
+# 3. Liberar concatenações completas após conferir o primeiro teste
+python3 scripts/batch_narrate.py confirm-ok
+
+# 4. Re-separar um WAV concatenado existente sem gastar cota
+python3 scripts/batch_narrate.py split \
+  --wav ./saida_lote/_raw_lote_01.wav \
+  --files video1.txt video2.txt \
+  --out-dir ./saida_lote
+```
 
 ---
 
@@ -144,12 +181,18 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | `gemini-3.8-flash-tts` | 3 | 10K | 10 | Recomendado (130+ idiomas) |
 | `gemini-3.8-flash-lite-tts` | 3 | 10K | 10 | Recomendado (101+ idiomas) |
-| `gemini-3.1-flash-tts-preview` | 3 | 10K | 10 | Legado (desliga em 30/01/2027) |
-| `gemini-2.5-flash-preview-tts` | 3 | 10K | 10 | Legado (desliga em 30/01/2027) |
 
+- **Modelos legados desativados:** `gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts` e `gemini-2.5-pro-preview-tts` foram removidos do gráfico e da rotação automática.
+- **Descoberta semanal de novos modelos:** `scripts/sync_models.py` consulta a API **1 vez por semana**; se surgir um novo modelo TTS gratuito, ele aparece como `NOVO (aguardando teste)` e a skill pergunta se você quer fazer um teste de narração antes de começar a usar.
 - **Reset diário:** `00:00 America/Los_Angeles (PT)` → **`05:00 BRT`** (horário padrão) ou **`04:00 BRT`** (horário de verão dos EUA).
-- **Segurança de RPM:** o `narrate.py` aguarda automaticamente **21 segundos** entre blocos para não estourar o limite de `3 RPM`.
+- **Segurança de RPM:** `narrate.py` e `batch_narrate.py` aguardam automaticamente **21 segundos** entre blocos/lotes para não estourar o limite de `3 RPM`.
 - **Proteção contra regeração:** todas as amostras novas recebem ID incremental (`031_`, `032_`, ...) com `male`/`female` no nome e metadados completos em `references/voice_samples_registry.json`.
 
 > [!TIP]
 > Se no dia do teste você já tiver gastado parte da cota no computador anterior, rode `python3 scripts/quota.py record <modelo> --count <N>` ou consulte o saldo real em `https://aistudio.google.com/rate-limit`.
+
+---
+
+## Licença
+
+Distribuído sob a licença **MIT** — veja o arquivo [LICENSE](LICENSE).
