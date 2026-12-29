@@ -207,6 +207,45 @@ python3 scripts/batch_narrate.py split \
 
 ---
 
+## Regras obrigatórias da skill
+
+Estas regras ficam embutidas no `SKILL.md` e nos scripts para garantir segurança, economia de cota e consistência em todo uso:
+
+1. **Gráfico em barras da cota em todo uso:** antes de gerar qualquer áudio, a skill sempre exibe `quota.py status` com a barra horizontal (`[██████████░░░░░░░░░░]`), requisições restantes e contagem regressiva para o reset (`00:00 PT` → `05:00`/`04:00 BRT`).
+2. **Modelos legados proibidos e ocultos:** `gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts` e `gemini-2.5-pro-preview-tts` **nunca** são usados nem exibidos no gráfico.
+3. **Descoberta semanal de novos modelos (1x a cada 7 dias):** `sync_models.py` consulta a API automaticamente uma vez por semana. Se surgir um novo modelo TTS, ele entra como `NOVO (aguardando teste)` e a skill **pergunta se você quer fazer um teste de narração antes de começar a usar**.
+4. **Higiene de contexto (não carrega áudios):** os arquivos `.wav` e `.m4a` de `assets/samples/` e `assets/official_samples/` nunca são lidos no contexto ao ativar a skill — ela exibe apenas os links da pasta e da galeria `preview_gallery.html`.
+5. **Isolamento estrito de ambiente:** no **Claude Code** pede e exibe somente caminhos, `settings.json` e permissões do Claude Code; no **Antigravity** pede e exibe somente caminhos, credenciais e permissões do Antigravity.
+6. **Amostras únicas, ordenadas e portáteis:** toda voz/narração gerada é salva dentro da skill (`assets/samples/`) com **ID incremental** (`001_`, `002_`, ..., `031_`), **`male`/`female`** no nome e parâmetros completos em `references/voice_samples_registry.json`.
+7. **Proteção de cota e `RPM`:** sempre faz estimativa (`--dry-run` / `plan`) antes de chamar a API, respeita **21 segundos** de intervalo entre requisições (`3 RPM`) e alterna automaticamente entre `gemini-3.8-flash-tts` e `gemini-3.8-flash-lite-tts` se um esgotar ou retornar `429`.
+8. **Agrupamento em lote seguro (`< 9 min`):** sempre informa o limite rígido (`~10,9 min`), o teto seguro (`< 9,0 min`), alerta sobre possível perda de qualidade/instabilidade e na **1ª vez** roda somente o **Lote 1 como teste** até confirmação com `confirm-ok`.
+
+---
+
+## O que a skill pede ao usar pela primeira vez na conversa
+
+### Etapa 1 — Verificação inicial (apenas na 1ª execução)
+Enquanto `assets/setup_state.json` não existir, a skill roda `setup_check.py` e pede **somente o que estiver faltando** no seu ambiente:
+
+- **Chave da API:** `GEMINI_API_KEY` (gratuita do Google AI Studio).
+- **Dependência Python:** `google-genai >= 2.25.0` (e Python `>= 3.10`).
+- **Permissões locais:** execução dos scripts Python (`scripts/*.py`) e escrita em `assets/` e `references/`.
+
+*(No **Claude Code**, sugere apenas `.claude/skills/`, `settings.json` e permissão `Bash(python3 *gemini-narrator/scripts/*)`. No **Antigravity**, sugere apenas `.agents/skills/` ou `~/.gemini/config/skills/` e o painel seguro de credenciais.)*
+
+### Etapa 2 — Perguntas antes de gerar a narração
+Depois de mostrar o gráfico de barras da cota e os links das prévias locais, a skill pergunta:
+
+1. **Idioma:** confirmar `pt-BR` ou informar outro idioma (ex.: `en-US`, `es-ES`).
+2. **Finalidade / estilo do vídeo:** ex.: `professora_infantil` (feminina, calma, educacional infantil), `documentario_firme` (masculina, firme), Shorts dinâmico ou tutorial.
+3. **Qual voz usar:** escolher uma das **30 vozes salvas** (`001_`–`030_`), reutilizar um perfil pronto ou criar uma nova voz personalizada via **Voice Design** (por descrição em texto).
+4. **Roteiro(s):** texto direto ou arquivo(s) `.txt`/`.md` (1 vídeo ou 2+ vídeos para agrupar na mesma requisição).
+5. **Confirmação de gasto de cota:** após exibir o `--dry-run` (ou o plano de lotes `< 9 min` + aviso de qualidade), pergunta se pode gerar.
+6. **Se usar lote pela 1ª vez:** pede para você ouvir os áudios separados do **Lote 1** e confirmar se ficou tudo OK (`confirm-ok`) antes de concatenar novos lotes.
+7. **Se aparecer modelo TTS novo na semana:** pergunta se você deseja fazer um **teste de narração** antes de aprovar o modelo para uso.
+
+---
+
 ## Licença
 
 Distribuído sob a licença **MIT** — veja o arquivo [LICENSE](LICENSE).
