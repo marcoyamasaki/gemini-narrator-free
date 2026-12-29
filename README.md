@@ -145,11 +145,25 @@ flowchart LR
 
 Para economizar requisições diárias no plano gratuito, a skill permite **concatenar 2 ou mais roteiros na mesma chamada da API** e depois **separar automaticamente o áudio retornado** em 1 arquivo `.wav` para cada vídeo.
 
-- **Limite rígido da API por requisição:** **~10,9 minutos** (`16.384` tokens de saída de áudio ÷ `25` tokens/s).
-- **Teto seguro para agrupamento:** **`< 9,0 minutos`** (e até `7.800` caracteres) por requisição.
-- **Aviso de qualidade:** narrações muito longas ou com vários vídeos juntos podem apresentar perda de qualidade, variação de ritmo/tom ou instabilidades — cabe a você decidir usar a concatenação e conferir os áudios separados.
-- **Teste obrigatório na 1ª vez:** na primeira execução em lote (`assets/batch_state.json`), o script avisa que fará um **teste apenas com o Lote 1** e pausa até você ouvir os áudios separados e liberar novas concatenações com `confirm-ok`.
-- **Separação automática por silêncio (Python puro):** insere `\n\n<long pause> <long pause>\n\n` entre os roteiros, detecta os vales de silêncio por energia RMS próximos aos pontos proporcionais de cada texto, salva o original `_raw_lote_XX.wav`, gera 1 `.wav` por vídeo e grava `batch_manifest.json` com os tempos exatos de corte.
+### Como funciona (passo a passo)
+
+```mermaid
+flowchart LR
+  A["1. Roteiros (.txt/.md)"] --> B["2. Calcula duração estimada"]
+  B --> C["3. Agrupa lotes < 9 min"]
+  C --> D["4. Junta com <long pause>"]
+  D --> E["5. 1 chamada Gemini TTS"]
+  E --> F["6. Detecta silêncios (RMS)"]
+  F --> G["7. Separa 1 .wav por vídeo"]
+```
+
+1. **Estimativa de duração:** para cada roteiro enviado, o script estima o tempo de fala usando `max(palavras ÷ 2,42, caracteres ÷ 15,0)` (~145 palavras/min em `pt-BR`).
+2. **Agrupamento inteligente (`< 9,0 min`):** junta roteiros em sequência dentro do mesmo lote até atingir **9 minutos** ou **7.800 caracteres** (margem segura abaixo do limite rígido de **~10,9 min / 16.384 tokens** de áudio e **8.192 tokens** de entrada). Se um roteiro não couber, ele abre o próximo lote automaticamente.
+3. **Aviso de qualidade:** antes de gastar cota, exibe o plano de lotes, quantas requisições serão economizadas e alerta que narrações longas/agrupadas podem perder qualidade, variar ritmo/tom ou apresentar instabilidades.
+4. **Teste obrigatório na 1ª vez:** se `assets/batch_state.json` ainda não estiver confirmado, a skill envia **somente o Lote 1** e para ali para você ouvir os cortes antes de liberar lotes completos com `confirm-ok`.
+5. **Concatenação com marcadores de silêncio:** entre cada roteiro do lote, o script insere `\n\n<long pause> <long pause>\n\n` (tags em inglês recomendadas pela documentação do Gemini TTS mesmo para textos em `pt-BR`) e envia tudo em **1 única requisição**.
+6. **Separação automática por silêncio (Python puro):** analisa o `.wav` retornado em janelas de `40 ms` calculando a energia RMS, identifica os **vales de silêncio mais longos** próximos aos pontos proporcionais do tamanho de cada roteiro e fatia exatamente no meio da pausa (com ~`120 ms` de margem para não cortar sílabas).
+7. **Saída organizada:** salva 1 `.wav` para cada vídeo, preserva o áudio bruto `_raw_lote_XX.wav` (para re-separar sem gastar cota se precisar), grava `batch_manifest.json` com os timestamps de cada corte e arquiva uma amostra única em `assets/samples/`.
 
 ```bash
 # 1. Calcular agrupamento, duração estimada, economia de cota e avisos (0 cota)
